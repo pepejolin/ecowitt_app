@@ -1,0 +1,18 @@
+name: Build iOS
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+      - run: flutter build ios --release --no-codesign
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -ry Ecowitt.ipa Payload/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ecowitt
+          path: Ecowitt.ipa
